@@ -85,6 +85,10 @@ static QDialog * buildAboutWindow ()
     link_label->setAlignment (Qt::AlignHCenter);
     link_label->setOpenExternalLinks (true);
 
+#ifdef Q_OS_DARWIN
+    link_label->setContentsMargins (0, 0, 0, audqt::sizes.EightPt);
+#endif
+
     auto layout = audqt::make_vbox (window);
     layout->addSpacing (audqt::sizes.EightPt);
     layout->addWidget (logo);
