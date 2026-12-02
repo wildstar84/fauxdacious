@@ -198,7 +198,7 @@ EXPORT PluginHandle * aud_file_find_decoder (const char * filename, bool fast,
     {
         AUDINFO ("Found mime-type (%s) in file metadata...\n", (const char *) mime);
         const char * mime_is_oggish = strstr_nocase (mime, "ogg"); // MUST CHECK BOTH FLAC & VORBIS FOR OGG MIMES!
-        for (PluginHandle * plugin : (! mime_is_oggish && ext_matches.len () ? ext_matches : list))
+        for (PluginHandle * plugin : list)
         {
             if (! aud_plugin_get_enabled (plugin))
                 continue;
