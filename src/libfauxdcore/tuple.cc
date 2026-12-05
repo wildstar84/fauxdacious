@@ -22,6 +22,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include <string.h>
 
 #include <glib.h>  /* for g_utf8_validate */
@@ -1194,6 +1195,22 @@ static StringBuf extract_domain (const char * start)
     return name;
 }
 
+/* Sandboxed apps (Flatpak and Snap) receive granted files through the
+ * document portal as /run/user/<uid>/doc/<id>/<name>. <id> is not the
+ * real directory that contains the file. */
+static bool is_document_portal_path (const char * path)
+{
+    uid_t uid = geteuid ();
+#ifdef __linux__
+    if (! path || strncmp (path, "/run/user/", 10))
+        return false;
+
+    return (strstr (path, str_printf ("/run/user/%d/doc", uid)));
+#else
+    return false;
+#endif
+}
+
 EXPORT void Tuple::generate_fallbacks ()
 {
     if (! data)
@@ -1271,6 +1288,11 @@ EXPORT void Tuple::generate_fallbacks ()
 
             sep = G_DIR_SEPARATOR;
         }
+
+        // leave artist and album empty for sandboxed applications,
+        // the document portal hides the actual host filesystem path
+        if (is_document_portal_path(s))
+            return;
 
         StringBuf buf = str_copy (s);
 
